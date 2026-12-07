@@ -16,11 +16,20 @@ LINE = (
 )
 
 
+def validate_line(line: str) -> str:
+    """Reject control characters and enforce the 1-280 character gate."""
+    if not 1 <= len(line) <= 280:
+        raise ValueError("entry line must be 1-280 characters")
+    if any(ord(ch) < 0x20 and ch not in "\t" for ch in line):
+        raise ValueError("entry line must not contain control characters")
+    return line
+
+
 def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE)
+        f.write(validate_line(LINE))
 
 
 if __name__ == "__main__":
